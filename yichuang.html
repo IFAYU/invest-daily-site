@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Watchlist</title><style>
+:root{--bg:#14120f;--fg:#ece9e3;--card:#1d1a16;--line:#35302a;--acc:#c8a45d}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.7 -apple-system,'Microsoft JhengHei',sans-serif}
+main{max-width:720px;margin:auto}form,pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+pre{white-space:pre-wrap;word-break:break-word;font:inherit}input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;width:100%;box-sizing:border-box;margin-top:10px}
+button{background:var(--acc);color:#14120f;border:0}#m{color:#e07a6a}</style></head>
+<body><main><form id="f"><h1>🔒 億創每日個股觀察</h1><input type="text" name="username" value="report" autocomplete="username" hidden>
+<input id="p" type="password" placeholder="日報密碼" autocomplete="current-password" autofocus><button type="submit">開啟</button><div id="m"></div></form>
+<pre id="o" hidden></pre></main><script>
+function u(b){return Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)})}
+document.getElementById('f').onsubmit=async function(e){e.preventDefault();var m=document.getElementById('m');m.textContent='';
+try{var d=await (await fetch('yichuang.json?t='+Date.now(),{cache:'no-store'})).json();
+var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.getElementById('p').value.trim()),'PBKDF2',false,['deriveKey']);
+var k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(d.s),iterations:d.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+var x=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(d.i)},k,u(d.c))));
+var o=document.getElementById('o');o.textContent=x.text+(x.previous?'\n──── 上一份交易日清單 ────\n'+x.previous.text:'');o.hidden=false;document.getElementById('f').hidden=true;
+}catch(err){m.textContent='開不了：密碼不正確或資料載入失敗'}};
+</script></body></html>
